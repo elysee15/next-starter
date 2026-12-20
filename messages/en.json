@@ -28,5 +28,16 @@
       "503": "The service is temporarily unavailable."
     },
     "unknown": "An unexpected error occurred."
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "emailInvalid": "Enter a valid email.",
+      "passwordRequired": "Enter your password."
+    },
+    "logout": "Sign out"
   }
 }

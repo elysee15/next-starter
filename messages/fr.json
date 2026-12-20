@@ -28,5 +28,16 @@
       "503": "Le service est momentanément indisponible."
     },
     "unknown": "Une erreur inattendue est survenue."
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "email": "Email",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "emailInvalid": "Saisissez un email valide.",
+      "passwordRequired": "Saisissez votre mot de passe."
+    },
+    "logout": "Se déconnecter"
   }
 }

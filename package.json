@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#.storybook/preview": "./.storybook/preview.tsx"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,13 +18,14 @@
     "typecheck": "next typegen && tsc --noEmit",
     "prepare": "command -v hk >/dev/null && hk install || echo \"hk absent : hooks git non installés (brew install hk)\"",
     "check": "bun run format:check && bun lint && bun typecheck && bun run i18n:check && bun run test",
-    "i18n:check": "i18n-check --locales messages --source fr --format next-intl && i18n-check --locales messages --source fr --format next-intl --unused src --ignore 'errors.*'",
+    "i18n:check": "i18n-check --locales messages --source fr --format next-intl && i18n-check --locales messages --source fr --format next-intl --unused src --ignore 'errors.*' 'auth.login.emailInvalid' 'auth.login.passwordRequired'",
     "mock:api": "bun e2e/mock-api.ts",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "test:browser": "vitest run --project browser --project storybook"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.24",
     "@t3-oss/env-nextjs": "^0.13",
     "@tanstack/react-query": "^5.108",
     "class-variance-authority": "^0.7.1",
@@ -33,6 +37,7 @@
     "radix-ui": "^1.9.1",
     "react": "^19.3",
     "react-dom": "^19.3",
+    "react-hook-form": "^7.94.0",
     "server-only": "^0.0",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",

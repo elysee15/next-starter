@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+// Full pathname (with locale prefix) for the callback, like the proxy's; the i18n router localizes /login.
+import { usePathname } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "./auth-provider";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
