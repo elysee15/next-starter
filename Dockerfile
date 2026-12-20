@@ -18,6 +18,8 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+RUN test -n "$NEXT_PUBLIC_APP_URL" && test -n "$NEXT_PUBLIC_API_URL" \
+    || { echo "Pass --build-arg NEXT_PUBLIC_APP_URL=... and NEXT_PUBLIC_API_URL=..." >&2; exit 1; }
 # public/ holds no tracked file yet, so a fresh clone has no such directory.
 RUN mkdir -p public && bun run build
 

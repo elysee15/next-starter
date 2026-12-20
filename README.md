@@ -23,6 +23,18 @@ Connexion avec le compte du mock : `demo@example.com` / `password`.
 Avant de pousser : `bun check` (format, lint, types, i18n, docs agents, tests + couverture).
 E2E : `bun run test:e2e` (`E2E_PORT=3100` si le port 3000 est occupé).
 
+## Docker
+
+Les valeurs `NEXT_PUBLIC_*` sont inlinées au build : une image par environnement
+(`docs/decisions/0010-e2e-et-hebergement.md`).
+
+```sh
+docker build -t next-starter \
+  --build-arg NEXT_PUBLIC_APP_URL=https://app.exemple.com \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.exemple.com .
+docker run --rm -p 3000:3000 -e API_URL=https://api.exemple.com next-starter
+```
+
 ## Prérequis côté API externe
 
 Le navigateur appelle l'API directement ; seul l'auth passe par Next (`src/server/auth-api.ts`).
