@@ -39,5 +39,16 @@
       "passwordRequired": "Enter your password."
     },
     "logout": "Sign out"
+  },
+  "profile": {
+    "email": "Email",
+    "form": {
+      "label": "Display name",
+      "submit": "Save",
+      "saved": "Name updated.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "80 characters at most.",
+      "nameInvalid": "The server rejected this name."
+    }
   }
 }

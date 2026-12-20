@@ -2,7 +2,7 @@
 const port = Number(process.env.MOCK_API_PORT ?? 4010);
 
 const CORS = {
-  "Access-Control-Allow-Origin": "http://localhost:3000",
+  "Access-Control-Allow-Origin": process.env.MOCK_API_ORIGIN ?? "http://localhost:3000",
   "Access-Control-Allow-Headers": "Authorization, Content-Type",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
 };

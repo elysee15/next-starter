@@ -39,5 +39,16 @@
       "passwordRequired": "Saisissez votre mot de passe."
     },
     "logout": "Se déconnecter"
+  },
+  "profile": {
+    "email": "Email",
+    "form": {
+      "label": "Nom affiché",
+      "submit": "Enregistrer",
+      "saved": "Nom mis à jour.",
+      "nameRequired": "Saisissez un nom.",
+      "nameTooLong": "80 caractères maximum.",
+      "nameInvalid": "Ce nom est refusé par le serveur."
+    }
   }
 }
