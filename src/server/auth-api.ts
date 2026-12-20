@@ -27,12 +27,12 @@ export class UpstreamAuthError extends Error {
 }
 
 const TIMEOUT_MS = 10_000;
-const baseUrl = env.API_URL.replace(/\/$/, "");
 
 async function post(path: string, body: unknown): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`${baseUrl}${path}`, {
+    // API_URL is read per call: next build imports this module without runtime env.
+    res = await fetch(`${env.API_URL.replace(/\/$/, "")}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),

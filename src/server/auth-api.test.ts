@@ -107,3 +107,16 @@ describe("toClientSession", () => {
     expect(client).toEqual({ accessToken: "access-1", expiresAt: 301_000, user: session.user });
   });
 });
+
+describe("module load", () => {
+  it("does not read API_URL at import (next build runs with SKIP_ENV_VALIDATION)", async () => {
+    vi.resetModules();
+    vi.doMock("@/env", () => ({ env: {} }));
+    try {
+      await expect(import("./auth-api")).resolves.toHaveProperty("loginUpstream");
+    } finally {
+      vi.doUnmock("@/env");
+      vi.resetModules();
+    }
+  });
+});
