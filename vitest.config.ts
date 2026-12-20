@@ -47,6 +47,8 @@ export default defineConfig({
       },
       {
         extends: true,
+        // Next inlines process.env at build time; the browser has no process.
+        define: { "process.env": JSON.stringify({ NODE_ENV: "test", ...testEnv }) },
         test: {
           name: "browser",
           include: ["src/**/*.browser.test.{ts,tsx}"],

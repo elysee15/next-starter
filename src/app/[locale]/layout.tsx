@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/lib/auth/auth-provider";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -25,7 +26,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <QueryProvider>
-            {children}
+            <AuthProvider>{children}</AuthProvider>
             {/* sonner injects a <style>: allowed by style-src 'unsafe-inline' (spec §8.4), needs no nonce. */}
             <Toaster />
           </QueryProvider>
