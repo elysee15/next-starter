@@ -1,51 +1,60 @@
 # next-starter (standalone)
 
-Socle Next.js 16 minimal pour une app qui consomme une **API externe** : architecture par feature
-vérifiée par Oxlint, CSP avec nonce, i18n, docs pour agents IA. Auth et tests se configurent à la
-demande d'après les specs (`docs/specs/`, ADR 0013).
+Minimal Next.js 16 starter for an app that consumes an **external API**. Next only renders; the
+browser calls the API directly.
 
-Les règles de travail (humains et agents) sont dans [AGENTS.md](AGENTS.md).
-Le pourquoi : [docs/architecture.md](docs/architecture.md) et [docs/decisions/](docs/decisions/).
+What you get:
 
-## Démarrage
+- Feature-based architecture, with boundaries enforced by Oxlint (not just documented)
+- Strict CSP with a per-request nonce
+- i18n (French source, English)
+- Docs written for AI agents as well as humans
 
-Prérequis : Node 26, Bun 1.4, [hk](https://hk.jdx.dev) (`brew install hk`) pour les hooks git.
+Auth and tests are not included: add them when a spec calls for it (`docs/specs/`, ADR 0013).
+
+Working rules for humans and agents: [AGENTS.md](AGENTS.md). The reasoning behind them:
+[docs/architecture.md](docs/architecture.md) and [docs/decisions/](docs/decisions/).
+
+## Getting started
+
+Requirements: Node 26, Bun 1.4, and [hk](https://hk.jdx.dev) for git hooks (`brew install hk`).
 
 ```sh
 bun install
 cp .env.example .env.local
-bun dev               # app sur http://localhost:3000
+bun dev               # app on http://localhost:3000
 ```
 
-Avant de pousser : `bun check` (format, lint, types, i18n, docs agents).
+Before pushing, run `bun check` (format, lint, types, i18n, agent docs).
 
 ## Docker
 
-Les valeurs `NEXT_PUBLIC_*` sont inlinées au build : une image par environnement
-(`docs/decisions/0010-e2e-et-hebergement.md`).
+`NEXT_PUBLIC_*` values are inlined at build time, so you need one image per environment
+([ADR 0010](docs/decisions/0010-e2e-et-hebergement.md)).
 
 ```sh
 docker build -t next-starter \
-  --build-arg NEXT_PUBLIC_APP_URL=https://app.exemple.com \
-  --build-arg NEXT_PUBLIC_API_URL=https://api.exemple.com .
+  --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.example.com .
 docker run --rm -p 3000:3000 next-starter
 ```
 
-## Prérequis côté API externe
+## External API requirements
 
-Le navigateur appelle l'API directement (`src/lib/api-client.ts`).
+The browser calls the API directly (`src/lib/api-client.ts`), without credentials. The API must
+provide:
 
-- **CORS** : `Access-Control-Allow-Origin: <origine de l'app>`,
-  `Access-Control-Allow-Headers: Content-Type`, **sans** `credentials`.
-- **Rate limiting** : à la charge de l'API.
+- **CORS**: `Access-Control-Allow-Origin: <app origin>` and
+  `Access-Control-Allow-Headers: Content-Type`, **without** `Access-Control-Allow-Credentials`.
+- **Rate limiting**: the app does none.
 
-## Vérifier les frontières (test manuel)
+## Checking the boundaries by hand
 
-Les règles d'architecture sont des erreurs Oxlint, pas de la prose. Pour le constater, créez deux
-features et importez l'une depuis l'autre (`import … from "@/features/a/…"` dans `src/features/b/`),
-puis lancez `bun lint` : la commande échoue sur `no-restricted-imports`. La même vérification existe
-pour `process.env`, `console.*`, les models impurs et les paquets interdits.
+Architecture rules are Oxlint errors. To see one fire, create two features and import one from the
+other (`import … from "@/features/a/…"` inside `src/features/b/`), then run `bun lint`: it fails on
+`no-restricted-imports`. The same kind of check covers `process.env`, `console.*`, impure models and
+banned packages.
 
-## Commandes
+## Commands
 
-Voir le tableau de [AGENTS.md](AGENTS.md#commandes).
+See the list in [AGENTS.md](AGENTS.md#commands).
