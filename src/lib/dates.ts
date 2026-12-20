@@ -1,7 +1,6 @@
 import { format, isValid, parseISO } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-
-export type AppLocale = "fr" | "en";
+import type { AppLocale } from "@/i18n/routing";
 
 const LOCALES = { fr, en: enUS } as const;
 

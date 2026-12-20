@@ -1,0 +1,26 @@
+{
+  "common": {
+    "appName": "Next Starter"
+  },
+  "errors": {
+    "invalid_credentials": "Email ou mot de passe incorrect.",
+    "too_many_requests": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "upstream_unavailable": "Le service est momentanément indisponible. Réessayez plus tard.",
+    "session_expired": "Votre session a expiré. Reconnectez-vous.",
+    "forbidden_origin": "Requête refusée.",
+    "invalid_request": "Certaines informations sont invalides.",
+    "http": {
+      "400": "Requête invalide.",
+      "401": "Vous devez vous reconnecter.",
+      "403": "Vous n'avez pas accès à cette ressource.",
+      "404": "Ressource introuvable.",
+      "409": "Cette action entre en conflit avec l'état actuel.",
+      "422": "Certaines informations sont invalides.",
+      "429": "Trop de requêtes. Réessayez dans quelques instants.",
+      "500": "Erreur du serveur. Réessayez plus tard.",
+      "502": "Le service est momentanément indisponible.",
+      "503": "Le service est momentanément indisponible."
+    },
+    "unknown": "Une erreur inattendue est survenue."
+  }
+}
