@@ -15,7 +15,9 @@ La feature doit lire ou écrire une ressource de l'API externe.
 
 ## Étapes
 
-1. Schéma : `export const invoiceDtoSchema = z.object({ … })`. Dates : `z.iso.datetime().transform(parseISO)`.
+1. Schéma : `export const invoiceDtoSchema = z.object({ … })`. Dates :
+   `z.iso.datetime().transform(parseApiDate)` (`parseApiDate` de `src/lib/dates.ts`) ; le model reçoit un `Date`.
+   Liste : passer `z.array(invoiceDtoSchema)` à `api.get`.
 2. Mapper pur dans models/ : `toInvoice(dto)`.
 3. Lecture, dans api/queries.ts :
    ```ts
@@ -33,7 +35,8 @@ La feature doit lire ou écrire une ressource de l'API externe.
 4. Écriture, dans api/mutations.ts : `api.post|patch|delete(path, body, schema)`, corps typé par le schéma du formulaire.
 5. Hook : `useQuery(invoiceQueries.detail(id))` ; mutation avec
    `onSuccess: () => queryClient.invalidateQueries({ queryKey: invoiceQueries.all() })`.
-6. Ajouter la route au mock (`e2e/mock-api.ts`) pour développer sans backend.
+6. Ajouter la route au mock (`e2e/mock-api.ts`) pour développer sans backend : copier la branche
+   `/me`, y compris son contrôle du Bearer (`accessTokens.has(bearer(req))`). GET n'exige aucun changement CORS.
 
 ## Test à écrire
 

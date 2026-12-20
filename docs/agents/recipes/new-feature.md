@@ -8,7 +8,7 @@ Un nouveau domaine fonctionnel (ex. `invoices`) avec ses écrans et ses appels �
 
 - `src/features/<f>/schemas.ts` : DTO de l'API et formulaires (Zod)
 - `src/features/<f>/models/<entité>.ts` : types de domaine, mappers `to<Entité>(dto)`, règles
-- `src/features/<f>/api/queries.ts`, `src/features/<f>/api/mutations.ts`
+- `src/features/<f>/api/queries.ts` ; `src/features/<f>/api/mutations.ts` seulement si la feature écrit
 - `src/features/<f>/hooks/use-<action>.ts`
 - `src/features/<f>/components/<nom>.tsx` (+ .stories.tsx, .browser.test.tsx)
 - `src/app/[locale]/(app)/<route>/page.tsx` : la page qui monte la feature
@@ -31,8 +31,10 @@ Un nouveau domaine fonctionnel (ex. `invoices`) avec ses écrans et ses appels �
 
 - `models/<entité>.test.ts` : mapper et règles (cas limites).
 - api/queries.test.ts : `fetch` simulé par `vi.stubGlobal`, clés de query, erreur Zod.
-- `hooks/use-<action>.browser.test.ts` : wrapper `QueryClientProvider`, api/ simulé par `vi.mock`.
-- `components/<nom>.browser.test.tsx` : rôles, labels, interactions.
+- `hooks/use-<action>.browser.test.ts` dès que le hook a de la logique (formulaire, mutation, invalidation) :
+  wrapper `QueryClientProvider`, api/ simulé par `vi.mock`. Un hook réduit à `useQuery(<f>Queries.x())` n'a pas de test propre.
+- `components/<nom>.browser.test.tsx` : rôles, labels, interactions, dans `WithIntl` (`src/test/intl.tsx`,
+  messages français réels : asserter sur le texte français).
 
 ## Commande de vérification
 
@@ -47,3 +49,5 @@ Un nouveau domaine fonctionnel (ex. `invoices`) avec ses écrans et ses appels �
 - Les messages d'erreur Zod sont des clés i18n : les ajouter à la liste `--ignore` du script
   `i18n:check` dans `package.json`, sinon elles sont signalées inutilisées.
 - Ne rien charger de protégé en RSC : le serveur n'a pas l'access token.
+- Dates affichées : `formatDate(date, pattern, useLocale())` de `src/lib/dates.ts` (`useLocale()` est déjà typé).
+- Pas de spec Playwright par feature : l'E2E reste un parcours unique (`docs/decisions/0010-e2e-et-hebergement.md`).
