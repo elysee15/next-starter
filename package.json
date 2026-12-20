@@ -15,10 +15,12 @@
     "typecheck": "next typegen && tsc --noEmit",
     "prepare": "command -v hk >/dev/null && hk install || echo \"hk absent : hooks git non installés (brew install hk)\"",
     "check": "bun run format:check && bun lint && bun typecheck && bun run i18n:check && bun run test",
-    "i18n:check": "i18n-check --locales messages --source fr --format next-intl && i18n-check --locales messages --source fr --format next-intl --unused src --ignore 'errors.*'"
+    "i18n:check": "i18n-check --locales messages --source fr --format next-intl && i18n-check --locales messages --source fr --format next-intl --unused src --ignore 'errors.*'",
+    "mock:api": "bun e2e/mock-api.ts"
   },
   "dependencies": {
     "@t3-oss/env-nextjs": "^0.13",
+    "@tanstack/react-query": "^5.108",
     "clsx": "^2.1",
     "date-fns": "^4.4",
     "next": "^16.5",
@@ -34,6 +36,8 @@
     "@commitlint/config-conventional": "^21.3",
     "@lingual/i18n-check": "^0.9",
     "@tailwindcss/postcss": "^4.3",
+    "@tanstack/react-query-devtools": "^5.108",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",

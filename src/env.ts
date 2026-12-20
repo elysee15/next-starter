@@ -5,6 +5,8 @@ export const env = createEnv({
   server: {
     API_URL: z.url(),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  },
+  shared: {
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   },
   client: {
