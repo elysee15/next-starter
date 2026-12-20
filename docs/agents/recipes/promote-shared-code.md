@@ -21,14 +21,10 @@ Puis `docs/agents/shared-index.md` (régénéré).
 
 1. Ne pas contourner l'erreur (pas de copie, pas de `eslint-disable`, pas de chemin détourné).
 2. Choisir la destination dans le tableau. Si le code mélange métier et UI, le scinder d'abord.
-3. Déplacer le code **et son test**. Retirer toute dépendance à la feature d'origine
+3. Déplacer le code. Retirer toute dépendance à la feature d'origine
    (le code commun n'importe jamais features/).
 4. Mettre à jour les imports des deux features vers `@/lib/…`, `@/models/…`, etc.
 5. `bun run map` pour régénérer l'inventaire, puis le commiter.
-
-## Test à écrire
-
-Le test existant suit le code. S'il n'existait pas, l'écrire avant le déplacement.
 
 ## Commande de vérification
 

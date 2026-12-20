@@ -3,7 +3,6 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    API_URL: z.url(),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   },
   shared: {
@@ -14,7 +13,6 @@ export const env = createEnv({
     NEXT_PUBLIC_API_URL: z.url(),
   },
   runtimeEnv: {
-    API_URL: process.env.API_URL,
     LOG_LEVEL: process.env.LOG_LEVEL,
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,

@@ -10,23 +10,17 @@ Le code d'une feature marche mais est difficile à lire ou à faire évoluer.
 
 ## Étapes
 
-1. Vérifier que la feature est couverte : `bun run test:coverage`. Ajouter les tests manquants **avant** de toucher au code.
-2. Déplacer la logique vers la bonne couche :
-   - calcul ou règle dans un composant ou un hook → models/ (pur, testé en unit) ;
+1. Déplacer la logique vers la bonne couche :
+   - calcul ou règle dans un composant ou un hook → models/ (pur) ;
    - `fetch` ou parse dans un hook → api/ ;
    - `useForm`/`useMutation` dans un composant → hook.
-3. Un changement à la fois ; suite verte après chacun.
-4. Garder la forme des query keys : les changer casse l'invalidation par préfixe des autres features.
-5. Commit `refactor(<f>): …`, sans changement de comportement.
-
-## Test à écrire
-
-Aucun nouveau test de comportement si le comportement ne change pas ; déplacer les tests avec le code
-(un model extrait reçoit son `*.test.ts`).
+2. Un changement à la fois ; `bun check` vert après chacun.
+3. Garder la forme des query keys : les changer casse l'invalidation par préfixe des autres features.
+4. Commit `refactor(<f>): …`, sans changement de comportement.
 
 ## Commande de vérification
 
-`bun check` puis `bun run test:browser`.
+`bun check`.
 
 ## Pièges
 

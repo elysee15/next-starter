@@ -10,43 +10,6 @@ Généré par `bun run map` : ne pas éditer. Vérifier ici avant d'écrire une 
 
 - `api`
 
-## src/lib/auth/auth-provider.tsx
-
-- `AuthStatus`
-- `AuthProvider`
-- `useAuth`
-
-## src/lib/auth/callback-url.ts
-
-- `safeCallbackUrl`
-
-## src/lib/auth/refresh.ts
-
-- `RefreshUnavailableError`
-- `msUntilRefresh`
-- `refreshSession`
-
-## src/lib/auth/require-auth.tsx
-
-- `RequireAuth`
-
-## src/lib/auth/session-schema.ts
-
-- `authUserSchema`
-- `AuthUser`
-- `credentialsSchema`
-- `Credentials`
-- `clientSessionSchema`
-- `ClientSession`
-
-## src/lib/auth/token-store.ts
-
-- `getSession`
-- `getAccessToken`
-- `setSession`
-- `clearSession`
-- `subscribe`
-
 ## src/lib/csp.ts
 
 - `buildCsp`

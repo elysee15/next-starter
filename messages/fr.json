@@ -9,11 +9,7 @@
     "home": "Retour à l'accueil"
   },
   "errors": {
-    "invalid_credentials": "Email ou mot de passe incorrect.",
     "too_many_requests": "Trop de tentatives. Réessayez dans quelques minutes.",
-    "upstream_unavailable": "Le service est momentanément indisponible. Réessayez plus tard.",
-    "session_expired": "Votre session a expiré. Reconnectez-vous.",
-    "forbidden_origin": "Requête refusée.",
     "invalid_request": "Certaines informations sont invalides.",
     "http": {
       "400": "Requête invalide.",
@@ -28,27 +24,5 @@
       "503": "Le service est momentanément indisponible."
     },
     "unknown": "Une erreur inattendue est survenue."
-  },
-  "auth": {
-    "login": {
-      "title": "Connexion",
-      "email": "Email",
-      "password": "Mot de passe",
-      "submit": "Se connecter",
-      "emailInvalid": "Saisissez un email valide.",
-      "passwordRequired": "Saisissez votre mot de passe."
-    },
-    "logout": "Se déconnecter"
-  },
-  "profile": {
-    "email": "Email",
-    "form": {
-      "label": "Nom affiché",
-      "submit": "Enregistrer",
-      "saved": "Nom mis à jour.",
-      "nameRequired": "Saisissez un nom.",
-      "nameTooLong": "80 caractères maximum.",
-      "nameInvalid": "Ce nom est refusé par le serveur."
-    }
   }
 }

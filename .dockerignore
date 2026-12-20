@@ -3,9 +3,4 @@ node_modules
 .git
 .env*
 !.env.example
-coverage
-playwright-report
-test-results
-storybook-static
 .superpowers
-.vitest

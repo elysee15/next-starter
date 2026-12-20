@@ -1,41 +1,33 @@
 # AGENTS.md — next-starter (standalone)
 
 Socle Next.js 16 (App Router, React 19, TypeScript strict) qui consomme une **API externe**.
-Next ne fait que l'authentification (3 Route Handlers) et le rendu ; le navigateur appelle l'API directement.
+Next ne fait que le rendu ; le navigateur appelle l'API directement. Auth, tests et outillage
+associé se configurent à la demande, d'après les specs (`docs/specs/`).
 Source unique des instructions pour tous les agents. Le pourquoi : `docs/architecture.md`, `docs/decisions/`.
 
 ```
-src/app/[locale]/        pages, layouts, error/not-found/loading ((app)/ protégé, (public)/login)
-src/app/api/auth/        routes login, refresh, logout (seul code serveur métier)
+src/app/[locale]/        pages, layouts, error/not-found/loading ((app)/ : layout applicatif)
 src/features/<f>/        components/ hooks/ api/ models/ schemas.ts — une feature = un dossier
 src/components/ui/       shadcn (généré, ne pas éditer à la main)
-src/lib/                 utilitaires purs, api-client, errors, logger, dates, auth client (token en mémoire)
-src/server/              server-only : auth-api (contrat d'auth), cookies, origin-check
-src/env.ts  src/proxy.ts env typé ; proxy = nonce CSP + i18n + redirections
+src/lib/                 utilitaires purs, api-client, errors, logger, dates
+src/env.ts  src/proxy.ts env typé ; proxy = nonce CSP + i18n
 messages/                fr.json (source), en.json
-e2e/                     mock-api.ts (API mock, port 4010) + parcours Playwright
 docs/agents/             recettes + shared-index.md (généré)
 ```
 
 ## Commandes
 
-| Commande                        | Effet                                                           |
-| ------------------------------- | --------------------------------------------------------------- |
-| `bun install`                   | dépendances + hooks git (hk)                                    |
-| `bun dev` / `bun run mock:api`  | app (port 3000) / API mock (port 4010)                          |
-| `bun lint` / `bun run lint:fix` | Oxlint (frontières d'architecture incluses)                     |
-| `bun format`                    | oxfmt                                                           |
-| `bun typecheck`                 | `next typegen` + `tsc --noEmit`                                 |
-| `bun run test`                  | Vitest, projet `unit` (node)                                    |
-| `bun run test:browser`          | Vitest, projets `browser` + `storybook` (Chromium)              |
-| `bun run test:coverage`         | `unit` + `browser`, seuil 80 %                                  |
-| `bun run test:e2e`              | Playwright (démarre mock + build + app)                         |
-| `bun run i18n:check`            | clés manquantes ou inutilisées                                  |
-| `bun run map`                   | régénère `docs/agents/shared-index.md`                          |
-| `bun run check:agents`          | chemins et scripts cités dans ces docs + index à jour           |
-| `bun check`                     | tout ce qui précède sauf e2e : à lancer avant de rendre la main |
-
-**`bun run test` ≠ `bun test`.** `bun test` lance le runner de Bun, qui ne lit pas la config Vitest et échoue.
+| Commande                        | Effet                                                  |
+| ------------------------------- | ------------------------------------------------------ |
+| `bun install`                   | dépendances + hooks git (hk)                           |
+| `bun dev`                       | app (port 3000)                                        |
+| `bun lint` / `bun run lint:fix` | Oxlint (frontières d'architecture incluses)            |
+| `bun format`                    | oxfmt                                                  |
+| `bun typecheck`                 | `next typegen` + `tsc --noEmit`                        |
+| `bun run i18n:check`            | clés manquantes ou inutilisées                         |
+| `bun run map`                   | régénère `docs/agents/shared-index.md`                 |
+| `bun run check:agents`          | chemins et scripts cités dans ces docs + index à jour  |
+| `bun check`                     | tout ce qui précède : à lancer avant de rendre la main |
 
 ## Couches et règles d'import
 
@@ -47,12 +39,12 @@ docs/agents/             recettes + shared-index.md (généré)
 | `features/<f>/models/`              | métier pur : types, règles, mappers         | schemas.ts (types), `@/models`, `@/lib` purs                                 |
 | `features/<f>/schemas.ts`           | Zod : DTO de l'API, formulaires             | `zod`, `@/lib` purs                                                          |
 | `src/{components,lib,hooks,models}` | commun, **sans métier** (sauf `src/models`) | jamais features/                                                             |
-| `src/server/`                       | server-only                                 | importé seulement par `src/app/api/` et `src/proxy.ts`                       |
+| `src/server` (à créer au besoin)    | server-only                                 | importé seulement par `src/app/api` et `src/proxy.ts`                        |
 
-Règles dures, en erreur Oxlint (`oxlint.config.ts`, testées par `scripts/lint-rules.test.ts`) :
+Règles dures, en erreur Oxlint (`oxlint.config.ts`) :
 
 - une feature n'importe jamais une autre feature ; à l'intérieur, imports relatifs ; ailleurs, alias `@/` ;
-- models/ pur : ni `react`, ni `next/*`, ni api-client, ni auth, ni `../hooks`, `../components`, `../api` ;
+- models/ pur : ni `react`, ni `next/*`, ni api-client, ni `../hooks`, `../components`, `../api` ;
 - `process.env` interdit hors de `src/env.ts` ; `console.*` interdit hors de `src/lib/logger.ts` ;
 - interdits : `axios`, `dayjs`, `moment`, `luxon`, `zod/v4` ; aucun barrel (index.ts de réexport).
 
@@ -68,7 +60,6 @@ métier → `src/models/<domaine>/`, UI → `src/components/`, hook → `src/hoo
 - Query keys `['<feature>', '<ressource>', params?]` via une fabrique `<feature>Queries` dans api/queries.ts
   (`profileQueries.all()` → `['profile']`). Invalidation par préfixe `['<feature>']`, sans importer l'autre feature.
 - Schémas Zod `<chose>Schema`, type inféré `<Chose>`. Constantes `SCREAMING_SNAKE`.
-- Tests : `*.test.ts` (node), `*.browser.test.tsx` (Chromium), `e2e/*.spec.ts`. Stories colocalisées.
 - Textes visibles via next-intl, clés camelCase, namespace = feature. Dates : `src/lib/dates.ts` (date-fns) seulement.
 - Formulaires : react-hook-form + zodResolver ; champs shadcn `Field` + `Controller`. Le hook possède
   `useForm` + `useMutation` ; le composant affiche.
@@ -77,8 +68,7 @@ métier → `src/models/<domaine>/`, UI → `src/components/`, hook → `src/hoo
 
 ## Sécurité
 
-- L'access token vit **en mémoire** (`src/lib/auth/token-store.ts`) : jamais `localStorage`,
-  `sessionStorage` ni cookie lisible par JS. Le refresh token reste dans un cookie httpOnly.
+- Aucun token dans `localStorage`, `sessionStorage` ni cookie lisible par JS.
 - CSP stricte avec nonce (`src/proxy.ts`) : aucun script ni composant tiers sans ADR et mise à jour de la CSP.
 - Pas de `dangerouslySetInnerHTML`.
 - Pas de `process.env` : lire `env` depuis `@/env.ts` ; une nouvelle variable s'ajoute dans `src/env.ts` et `.env.example`.
@@ -99,20 +89,17 @@ Avant d'écrire une fonction, chercher dans `docs/agents/shared-index.md` : elle
 | Nouvelle feature              | `docs/agents/recipes/new-feature.md`         |
 | Nouveau composant             | `docs/agents/recipes/new-component.md`       |
 | Brancher un endpoint de l'API | `docs/agents/recipes/new-endpoint.md`        |
-| Écrire un test                | `docs/agents/recipes/new-test.md`            |
 | Corriger un bug               | `docs/agents/recipes/fix-bug.md`             |
 | Refactorer une feature        | `docs/agents/recipes/refactor-feature.md`    |
 | Remonter du code partagé      | `docs/agents/recipes/promote-shared-code.md` |
 | Ajouter une traduction        | `docs/agents/recipes/add-translation.md`     |
-| Adapter le contrat d'auth     | `docs/agents/recipes/adapt-auth-contract.md` |
 | Relire une PR                 | `docs/agents/recipes/review-pr.md`           |
 
 ## Definition of Done (feature)
 
 - [ ] Couches respectées ; `bun lint` sans erreur.
 - [ ] Réponses de l'API validées par Zod dans api/ ; query keys conformes.
-- [ ] Tests : models/ et api/ (unit), hooks et composants (browser) ; couverture ≥ 80 %.
-- [ ] Composant réutilisable : une story, sans violation a11y.
+- [ ] Composants accessibles (rôles, labels).
 - [ ] Textes dans `messages/fr.json` et `messages/en.json` ; `bun run i18n:check` vert.
 - [ ] Aucune dépendance ni script tiers sans ADR.
 - [ ] `bun check` vert ; `bun run build` OK.

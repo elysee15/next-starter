@@ -1,7 +1,5 @@
 import type { z } from "zod";
 import { env } from "@/env";
-import { refreshSession } from "./auth/refresh";
-import { clearSession, getAccessToken } from "./auth/token-store";
 import { InvalidApiResponseError, normalizeApiError } from "./errors";
 
 const TIMEOUT_MS = 10_000;
@@ -21,8 +19,6 @@ async function readBody(res: Response): Promise<unknown> {
 
 function send(method: Method, path: string, body: unknown): Promise<Response> {
   const headers = new Headers();
-  const token = getAccessToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
   return fetch(`${baseUrl}${path}`, {
@@ -34,23 +30,13 @@ function send(method: Method, path: string, body: unknown): Promise<Response> {
   });
 }
 
-// On 401: refresh once (errors propagate), then replay once with the new token.
-async function sendWithReplay(method: Method, path: string, body: unknown): Promise<Response> {
-  const first = await send(method, path, body);
-  if (first.status !== 401) return first;
-  if (!(await refreshSession())) return first;
-  const second = await send(method, path, body);
-  if (second.status === 401) clearSession();
-  return second;
-}
-
 async function request<T>(
   method: Method,
   path: string,
   schema: z.ZodType<T>,
   body?: unknown,
 ): Promise<T> {
-  const res = await sendWithReplay(method, path, body);
+  const res = await send(method, path, body);
 
   const data = res.status === 204 ? undefined : await readBody(res);
   if (!res.ok) throw normalizeApiError(res.status, data);

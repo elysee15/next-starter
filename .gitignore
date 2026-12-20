@@ -10,9 +10,6 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
 # next.js
 /.next/
 /out/
@@ -33,7 +30,6 @@ yarn-error.log*
 # env files
 .env*
 !.env.example
-!.env.e2e
 
 # vercel
 .vercel
@@ -43,9 +39,4 @@ yarn-error.log*
 next-env.d.ts
 
 # tooling output
-playwright-report/
-test-results/
-storybook-static/
 .superpowers/
-
-*storybook.log

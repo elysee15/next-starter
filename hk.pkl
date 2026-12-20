@@ -2,7 +2,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.
 import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
 
 // Spec §12.1: format + lint fix on staged files, commitlint on the message,
-// typecheck + unit tests before push. Browser tests, E2E, build and Docker run in CI.
+// typecheck before push. Build and Docker run in CI.
 
 local fix_steps = new Mapping<String, Step> {
   ["oxfmt"] = (Builtins.oxfmt) {
@@ -35,10 +35,6 @@ hooks {
     steps {
       ["typecheck"] {
         check = "bun typecheck"
-      }
-      ["unit-tests"] {
-        depends = "typecheck"
-        check = "bun run test"
       }
     }
   }

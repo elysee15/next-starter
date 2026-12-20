@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-export const KNOWN_ERROR_CODES = [
-  "invalid_credentials",
-  "too_many_requests",
-  "upstream_unavailable",
-  "session_expired",
-  "forbidden_origin",
-  "invalid_request",
-] as const;
+export const KNOWN_ERROR_CODES = ["too_many_requests", "invalid_request"] as const;
 
 const MAPPED_STATUSES = [400, 401, 403, 404, 409, 422, 429, 500, 502, 503] as const;
 

@@ -3,8 +3,6 @@
 // Oxlint overrides REPLACE a rule's options instead of merging them, so the
 // `no-restricted-imports` rule is configured once per group of files, and the
 // groups never overlap: each one carries its full list of restrictions.
-// Type-only import: the file must load with no runtime dependency, because the
-// lint test copies it alone into a temporary folder.
 import type { OxlintConfig } from "oxlint";
 
 type Path = { name: string; message: string };
@@ -64,8 +62,8 @@ const PURE_MODELS: Restrictions = {
   ],
   patterns: [
     {
-      regex: "^(react|react-dom|next)/|^next$|^@/lib/auth(/|$)|^\\.\\./(hooks|components|api)(/|$)",
-      message: "models/ stays pure: no React, Next, auth, hooks, components or api (rule 3).",
+      regex: "^(react|react-dom|next)/|^next$|^\\.\\./(hooks|components|api)(/|$)",
+      message: "models/ stays pure: no React, Next, hooks, components or api (rule 3).",
     },
   ],
 };
@@ -123,13 +121,7 @@ const featureOverrides = FEATURE_DEPTHS.flatMap((depth) => {
 const config: OxlintConfig = {
   plugins: ["typescript", "react", "unicorn", "oxc", "import", "node"],
   categories: { correctness: "error" },
-  ignorePatterns: [
-    ".next/**",
-    "storybook-static/**",
-    "coverage/**",
-    "playwright-report/**",
-    "test-results/**",
-  ],
+  ignorePatterns: [".next/**"],
   rules: {
     "react/no-danger": "error",
     "no-restricted-imports": restrict(FORBIDDEN_PACKAGES),
@@ -172,16 +164,6 @@ const config: OxlintConfig = {
     {
       files: ["src/lib/logger.ts"],
       rules: { "no-console": "off" },
-    },
-    {
-      files: ["src/lib/auth/**/*.{ts,tsx}"],
-      rules: {
-        "no-restricted-globals": [
-          "error",
-          { name: "localStorage", message: "Tokens are never persisted (rule 7)." },
-          { name: "sessionStorage", message: "Tokens are never persisted (rule 7)." },
-        ],
-      },
     },
   ],
 };
