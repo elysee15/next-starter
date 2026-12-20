@@ -28,4 +28,15 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: bun install --frozen-lockfile
+      # Gate on high+; moderate advisories are reviewed in Dependabot PRs.
+      - run: bun audit --audit-level=high
+      # Chromium serves both Vitest Browser Mode (in bun check) and the Playwright e2e run.
+      - run: bunx playwright install --with-deps chromium
       - run: bun check
+      - run: bun run build
+      - run: bun run test:e2e
+      # Checks the image builds; pushing and deploying are per project.
+      - run: >-
+          docker build -t next-starter
+          --build-arg NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+          --build-arg NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL .
