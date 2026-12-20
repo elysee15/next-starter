@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": ["Read(.env.example)"],
+    "ask": ["Bash(bun add:*)", "Bash(bun remove:*)"],
+    "deny": ["Read(.env*)"]
+  }
+}
