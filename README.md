@@ -15,6 +15,55 @@ Auth and tests are not included: add them when a spec calls for it (`docs/specs/
 Working rules for humans and agents: [AGENTS.md](AGENTS.md). The reasoning behind them:
 [docs/architecture.md](docs/architecture.md) and [docs/decisions/](docs/decisions/).
 
+## Stack
+
+| Area            | Choice                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Runtime         | Node 26, Bun 1.4 (package manager and script runner)                                                                      |
+| Framework       | [Next.js 16](https://nextjs.org) (App Router, `output: "standalone"`), React 19 with the React Compiler                   |
+| Language        | TypeScript 5.9, strict mode                                                                                               |
+| Data fetching   | [TanStack Query 5](https://tanstack.com/query) on top of a small `fetch` wrapper (`src/lib/api-client.ts`), plus devtools |
+| Validation      | [Zod 4](https://zod.dev) at every boundary: API responses, forms, env                                                     |
+| Forms           | [React Hook Form](https://react-hook-form.com) + `@hookform/resolvers` (Zod)                                              |
+| Env             | [`@t3-oss/env-nextjs`](https://env.t3.gg): typed env in `src/env.ts`, checked at build and server start                   |
+| i18n            | [next-intl 4](https://next-intl.dev): locale routing, `messages/fr.json` (source) and `messages/en.json`                  |
+| UI              | [shadcn/ui](https://ui.shadcn.com) (Radix primitives), [Tailwind CSS 4](https://tailwindcss.com), `tw-animate-css`        |
+| UI helpers      | `class-variance-authority`, `clsx`, `tailwind-merge` (`cn()`), [lucide-react](https://lucide.dev) icons                   |
+| Notifications   | [Sonner](https://sonner.emilkowal.ski) toasts                                                                             |
+| Dates           | [date-fns 4](https://date-fns.org), wrapped in `src/lib/dates.ts`                                                         |
+| Lint and format | [Oxlint](https://oxc.rs) (architecture boundaries included) and oxfmt                                                     |
+| i18n check      | [`@lingual/i18n-check`](https://github.com/lingualdev/i18n-check): missing and unused keys                                |
+| Git hooks       | [hk](https://hk.jdx.dev) (`hk.pkl`) and [commitlint](https://commitlint.js.org) with Conventional Commits                 |
+| Deployment      | Multi-stage `Dockerfile` serving the standalone build                                                                     |
+
+Built in, without extra libraries:
+
+- **Security**: strict CSP with a per-request nonce (`src/proxy.ts`, `src/lib/csp.ts`) and security
+  headers (`next.config.ts`).
+- **Errors**: typed `ApiError` and `InvalidApiResponseError` (`src/lib/errors.ts`), error and
+  not-found pages per locale.
+- **Logging**: `src/lib/logger.ts` with secret redaction.
+
+Changing the stack (adding or removing a dependency) requires an ADR in `docs/decisions/`.
+
+## Project layout
+
+```
+src/app/[locale]/        pages, layouts, error / not-found / loading; (app)/ holds the app layout
+src/features/<f>/        components/ hooks/ api/ models/ schemas.ts (one feature = one folder)
+src/components/ui/       shadcn components (generated, do not edit by hand)
+src/lib/                 api-client, errors, logger, dates, query-client, utils
+src/i18n/                next-intl routing and request config
+src/env.ts               typed environment variables
+src/proxy.ts             CSP nonce + locale routing
+messages/                translations (fr.json is the source)
+docs/                    architecture, ADRs, specs, agent recipes and reference
+scripts/                 agent docs check and shared code index
+```
+
+`src/features/` does not exist yet: create it with your first feature
+([recipe](docs/agents/recipes/new-feature.md)).
+
 ## Getting started
 
 Requirements: Node 26, Bun 1.4, and [hk](https://hk.jdx.dev) for git hooks (`brew install hk`).
