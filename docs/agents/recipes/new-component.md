@@ -1,29 +1,16 @@
-# Recette : nouveau composant
+# Recipe: new component
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-Un élément d'interface. Métier → dans sa feature ; générique et sans métier → `src/components/`.
+**When:** a UI element. Domain-specific → its feature; generic, domain-free → `src/components/`.
+**Files:** `src/features/<f>/components/<name>.tsx` or `src/components/<name>.tsx`; primitives in `src/components/ui/` (shadcn).
 
-## Fichiers
+1. Search `docs/agents/shared-index.md` and `src/components/ui/`: it may exist.
+2. Missing shadcn primitive: ask the human (`bunx shadcn add <x>` modifies `src/components/ui/`).
+3. Typed props, no network call. Needs data: a feature hook + a pure `<Name>View`.
 
-- `src/features/<f>/components/<nom>.tsx` ou `src/components/<nom>.tsx`
-- Primitives : `src/components/ui/` (shadcn)
+**Check:** `bun check`.
 
-## Étapes
+**Pitfalls:**
 
-1. Chercher dans `docs/agents/shared-index.md` et `src/components/ui/` : le composant existe peut-être.
-2. Primitive shadcn manquante : la demander à l'humain (`bunx shadcn add <x>` modifie `src/components/ui/`).
-3. Le composant : export nommé PascalCase, props typées, aucun appel réseau, aucun calcul métier.
-   S'il a besoin de données : un hook de la feature, et une vue `<Nom>View` pure.
-4. Textes : `useTranslations("<namespace>")`, jamais de texte en dur.
-5. Accessibilité : rôles et labels accessibles.
-
-## Commande de vérification
-
-`bun check`.
-
-## Pièges
-
-- Ne pas éditer `src/components/ui/` à la main hors besoin réel : c'est du code généré.
-- `"use client"` seulement si le composant a de l'état, des effets ou des handlers.
-- Pas de `dangerouslySetInnerHTML`, pas de styles ou scripts tiers (CSP).
+- `"use client"` only with state, effects or handlers.

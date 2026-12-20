@@ -33,10 +33,12 @@ export function findBrokenRefs(docs: Doc[], exists: (p: string) => boolean, scri
 
 if (import.meta.main) {
   const root = process.cwd();
-  const recipes = readdirSync(join(root, "docs/agents/recipes"))
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => `docs/agents/recipes/${f}`);
-  const docs = ["AGENTS.md", ...recipes].map((path) => ({
+  const agentDocs = ["recipes", "reference"].flatMap((dir) =>
+    readdirSync(join(root, "docs/agents", dir))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => `docs/agents/${dir}/${f}`),
+  );
+  const docs = ["AGENTS.md", ...agentDocs].map((path) => ({
     path,
     content: readFileSync(join(root, path), "utf8"),
   }));

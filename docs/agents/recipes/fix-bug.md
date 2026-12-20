@@ -1,26 +1,17 @@
-# Recette : corriger un bug
+# Recipe: fix a bug
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-Un comportement observé diffère du comportement attendu.
+**When:** observed behavior differs from expected. **Files:** the faulty module and its callers.
 
-## Fichiers
+1. Reproduce; confirm it matches the report.
+2. Find the root cause and every caller of the touched function before changing it.
+3. Fix once, in shared code if the cause is there. Never mask the symptom in the caller.
+4. Check the expected behavior is restored.
 
-Le module fautif et ses appelants.
+**Check:** `bun check`.
 
-## Étapes
+**Pitfalls:**
 
-1. Reproduire le bug et confirmer qu'il correspond au rapport.
-2. Trouver la cause racine. Chercher tous les appelants de la fonction touchée avant de la modifier.
-3. Corriger une fois, dans le code partagé si la cause y est. Ne pas masquer le symptôme dans l'appelant.
-4. Vérifier que le comportement attendu est rétabli.
-
-## Commande de vérification
-
-`bun check`.
-
-## Pièges
-
-- Ne jamais logger de secret pour déboguer ; utiliser `src/lib/logger.ts` qui masque les secrets.
-- Violation CSP dans la console : corriger la source (nonce, script tiers), jamais affaiblir la CSP sans ADR.
-- Ne pas désactiver une règle Oxlint pour faire passer un correctif.
+- CSP violation: fix the source (nonce, third-party script); never weaken the CSP without an ADR.
+- Never disable an Oxlint rule to get a fix through.

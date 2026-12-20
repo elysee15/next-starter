@@ -1,38 +1,23 @@
-# Recette : remonter du code partagé
+# Recipe: promote shared code
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-Une **2e** feature a besoin d'un code d'une autre feature : Oxlint refuse l'import
-(`no-restricted-imports` sur `@/features/**` ou sur un chemin relatif qui sort de la feature).
-« Ça pourrait resservir » n'est pas un critère.
+**When:** a **2nd** feature needs another feature's code and Oxlint rejects the import (`no-restricted-imports`
+on `@/features/**` or a relative path leaving the feature). "It might be reused" is not a criterion.
 
-## Fichiers
+**Files:** pure non-domain utility → `src/lib/` · domain (types, rules, mappers) → `src/models/<domain>/` ·
+generic component → `src/components/` · generic hook → `src/hooks/<name>.ts`. Then `docs/agents/shared-index.md` (regenerated).
 
-| Nature du code                  | Destination             |
-| ------------------------------- | ----------------------- |
-| utilitaire pur, non métier      | `src/lib/`              |
-| métier (types, règles, mappers) | `src/models/<domaine>/` |
-| composant générique             | `src/components/`       |
-| hook générique                  | `src/hooks/<nom>.ts`    |
+1. Don't work around the error (no copy, no `eslint-disable`, no roundabout path).
+2. Pick the destination above. Code mixing domain and UI: split it first.
+3. Move it; remove any dependency on the original feature.
+4. Update both features' imports to `@/lib/…`, `@/models/…`, etc.
+5. `bun run map` to regenerate the inventory, then commit it.
 
-Puis `docs/agents/shared-index.md` (régénéré).
+**Check:** `bun run map && bun check`.
 
-## Étapes
+**Pitfalls:**
 
-1. Ne pas contourner l'erreur (pas de copie, pas de `eslint-disable`, pas de chemin détourné).
-2. Choisir la destination dans le tableau. Si le code mélange métier et UI, le scinder d'abord.
-3. Déplacer le code. Retirer toute dépendance à la feature d'origine
-   (le code commun n'importe jamais features/).
-4. Mettre à jour les imports des deux features vers `@/lib/…`, `@/models/…`, etc.
-5. `bun run map` pour régénérer l'inventaire, puis le commiter.
-
-## Commande de vérification
-
-`bun run map && bun check`.
-
-## Pièges
-
-- `src/lib`, `src/components`, `src/hooks` ne contiennent **aucun** métier : un hook qui appelle
-  l'API d'un domaine reste dans une feature, seul son morceau générique remonte.
-- Un code de `src/models/<domaine>/` reste pur (mêmes règles que models/ de feature).
-- Oublier `bun run map` fait échouer `bun run check:agents` en CI.
+- A hook calling a domain's API stays in its feature; only its generic part moves up.
+- `src/models/<domain>/` stays pure (same rules as a feature's models/).
+- Forgetting `bun run map` makes `bun run check:agents` fail in CI.

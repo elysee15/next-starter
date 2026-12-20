@@ -1,29 +1,18 @@
-# Recette : refactorer une feature
+# Recipe: refactor a feature
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-Le code d'une feature marche mais est difficile à lire ou à faire évoluer.
+**When:** feature code works but is hard to read or evolve.
+**Files:** `src/features/<f>/**` only. Outside it: `docs/agents/recipes/promote-shared-code.md`.
 
-## Fichiers
+1. Move logic to the right layer: computation/rule in a component or hook → models/ (pure); `fetch` or
+   parsing in a hook → api/; `useForm`/`useMutation` in a component → hook.
+2. One change at a time; `bun check` green after each.
+3. Keep the query key shape: changing it breaks other features' prefix invalidation.
+4. Commit `refactor(<f>): …`, no behavior change.
 
-`src/features/<f>/**` uniquement. Hors de la feature : voir `docs/agents/recipes/promote-shared-code.md`.
+**Check:** `bun check`.
 
-## Étapes
+**Pitfalls:**
 
-1. Déplacer la logique vers la bonne couche :
-   - calcul ou règle dans un composant ou un hook → models/ (pur) ;
-   - `fetch` ou parse dans un hook → api/ ;
-   - `useForm`/`useMutation` dans un composant → hook.
-2. Un changement à la fois ; `bun check` vert après chacun.
-3. Garder la forme des query keys : les changer casse l'invalidation par préfixe des autres features.
-4. Commit `refactor(<f>): …`, sans changement de comportement.
-
-## Commande de vérification
-
-`bun check`.
-
-## Pièges
-
-- Pas de barrel index.ts pour « simplifier les imports ».
-- Pas de couche services/ ou repository : api/ + Query suffisent.
-- Ne pas renommer une clé i18n sans mettre à jour les deux fichiers de messages.
+- No services/ or repository layer: api/ + Query suffice.

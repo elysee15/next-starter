@@ -1,24 +1,16 @@
-# Recette : brancher un endpoint de l'API externe
+# Recipe: wire an external API endpoint
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-La feature doit lire ou écrire une ressource de l'API externe.
+**When:** the feature reads or writes an external API resource.
+**Files:** `src/features/<f>/schemas.ts` (DTO schema) · `src/features/<f>/models/<entity>.ts` (DTO → domain mapper) ·
+`src/features/<f>/api/queries.ts` (read) or `src/features/<f>/api/mutations.ts` (write) · `src/features/<f>/hooks/use-<action>.ts`.
+Transport `src/lib/api-client.ts`: do not modify for an endpoint.
 
-## Fichiers
-
-- `src/features/<f>/schemas.ts` : schéma du DTO
-- `src/features/<f>/models/<entité>.ts` : mapper DTO → domaine
-- `src/features/<f>/api/queries.ts` (lecture) ou `src/features/<f>/api/mutations.ts` (écriture)
-- `src/features/<f>/hooks/use-<action>.ts`
-- Transport : `src/lib/api-client.ts` (ne pas modifier pour un endpoint)
-
-## Étapes
-
-1. Schéma : `export const invoiceDtoSchema = z.object({ … })`. Dates :
-   `z.iso.datetime().transform(parseApiDate)` (`parseApiDate` de `src/lib/dates.ts`) ; le model reçoit un `Date`.
-   Liste : passer `z.array(invoiceDtoSchema)` à `api.get`.
-2. Mapper pur dans models/ : `toInvoice(dto)`.
-3. Lecture, dans api/queries.ts :
+1. Schema: `export const invoiceDtoSchema = z.object({ … })`. Dates: `z.iso.datetime().transform(parseApiDate)`
+   (`parseApiDate` from `src/lib/dates.ts`), so the model gets a `Date`. List: pass `z.array(invoiceDtoSchema)` to `api.get`.
+2. Pure mapper in models/: `toInvoice(dto)`.
+3. Read, in api/queries.ts:
    ```ts
    export const getInvoice = async (id: string) =>
      toInvoice(await api.get(`/invoices/${id}`, invoiceDtoSchema));
@@ -31,17 +23,13 @@ La feature doit lire ou écrire une ressource de l'API externe.
        }),
    };
    ```
-4. Écriture, dans api/mutations.ts : `api.post|patch|delete(path, body, schema)`, corps typé par le schéma du formulaire.
-5. Hook : `useQuery(invoiceQueries.detail(id))` ; mutation avec
+4. Write, in api/mutations.ts: `api.post|patch|delete(path, body, schema)`, body typed by the form schema.
+5. Hook: `useQuery(invoiceQueries.detail(id))`; mutation with
    `onSuccess: () => queryClient.invalidateQueries({ queryKey: invoiceQueries.all() })`.
 
-## Commande de vérification
+**Check:** `bun check`.
 
-`bun check`.
+**Pitfalls:**
 
-## Pièges
-
-- Ne jamais appeler `fetch` directement depuis une feature : passer par `api` (timeout, parse Zod, erreurs normalisées).
-- Toujours un schéma : pas de `as Invoice`.
-- Mutation : TanStack passe un 2e argument à `mutationFn` ; écrire `(input) => updateX(input)`.
-- Erreurs : `errorMessageKey(error)` → clé `errors.*`, jamais `error.message` affiché.
+- Never `fetch` directly from a feature: use `api` (timeout, Zod parse, normalized errors).
+- TanStack passes a 2nd argument to `mutationFn`: write `(input) => updateX(input)`.

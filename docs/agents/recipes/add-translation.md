@@ -1,29 +1,20 @@
-# Recette : ajouter une traduction
+# Recipe: add a translation
 
-## Quand
+**Read first:** `docs/agents/reference/conventions.md` (i18n keys, namespaces).
 
-Un texte visible par l'utilisateur apparaît ou change.
+**When:** user-visible text added or changed.
+**Files:** `messages/fr.json` (source of truth), `messages/en.json`; locale routing `src/i18n/routing.ts`.
 
-## Fichiers
+1. Add the key to `messages/fr.json` under the feature namespace (`<feature>.<group>.<key>`, camelCase,
+   depth ≤ 3), then the same key to `messages/en.json`.
+2. Use it: `const t = useTranslations("<feature>")` then `t("form.saved")`.
+3. Zod error message: the full key as message (`{ error: "invoices.form.amountRequired" }`), rendered via
+   `t(message)`; add the key to `--ignore` in the `i18n:check` script of `package.json`.
+4. API error: `errors.<code>` or `errors.http.<status>` (`errors` namespace, already ignored by the unused check).
 
-- `messages/fr.json` (source de vérité) et `messages/en.json`
-- Routing des locales : `src/i18n/routing.ts`
+**Check:** `bun run i18n:check`.
 
-## Étapes
+**Pitfalls:**
 
-1. Ajouter la clé dans `messages/fr.json` sous le namespace de la feature
-   (`<feature>.<groupe>.<clé>`, camelCase, profondeur ≤ 3), puis la même clé dans `messages/en.json`.
-2. L'utiliser : `const t = useTranslations("<feature>")` puis `t("form.saved")`.
-3. Message d'erreur Zod : écrire la clé complète comme message (`{ error: "invoices.form.amountRequired" }`),
-   l'afficher via `t(message)`, et ajouter la clé à `--ignore` dans le script `i18n:check` de `package.json`.
-4. Erreur d'API : clé `errors.<code>` ou `errors.http.<status>` (namespace `errors`, déjà ignoré par le contrôle d'inutilisation).
-
-## Commande de vérification
-
-`bun run i18n:check`.
-
-## Pièges
-
-- Une clé construite dynamiquement (clé assemblée à l’exécution) est invisible pour le contrôle : préférer des clés statiques.
-- Codes, identifiants, URLs, noms de marque ne se traduisent pas.
-- Dates : `formatDate` de `src/lib/dates.ts`, pas le formatage de next-intl.
+- A key built at runtime is invisible to the check: prefer static keys.
+- Codes, identifiers, URLs and brand names are not translated.

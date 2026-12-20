@@ -1,41 +1,30 @@
-# Recette : nouvelle feature
+# Recipe: new feature
 
-## Quand
+**Read first:** `docs/agents/reference/layers.md` · `docs/agents/reference/conventions.md`.
 
-Un nouveau domaine fonctionnel (ex. `invoices`) avec ses écrans et ses appels à l'API externe.
+**When:** a new functional domain (e.g. `invoices`) with its screens and external API calls.
 
-## Fichiers
+**Files:**
 
-- `src/features/<f>/schemas.ts` : DTO de l'API et formulaires (Zod)
-- `src/features/<f>/models/<entité>.ts` : types de domaine, mappers `to<Entité>(dto)`, règles
-- `src/features/<f>/api/queries.ts` ; `src/features/<f>/api/mutations.ts` seulement si la feature écrit
-- `src/features/<f>/hooks/use-<action>.ts`
-- `src/features/<f>/components/<nom>.tsx`
-- `src/app/[locale]/(app)/<route>/page.tsx` : la page qui monte la feature
-- `messages/fr.json`, `messages/en.json` : namespace `<f>`
+- `src/features/<f>/schemas.ts`: API DTOs and forms (Zod)
+- `src/features/<f>/models/<entity>.ts`: domain types, `to<Entity>(dto)` mappers, rules
+- `src/features/<f>/api/queries.ts`; `src/features/<f>/api/mutations.ts` only if the feature writes
+- `src/features/<f>/hooks/use-<action>.ts`, `src/features/<f>/components/<name>.tsx`
+- `src/app/[locale]/(app)/<route>/page.tsx`: page mounting the feature
+- `messages/fr.json`, `messages/en.json`: `<f>` namespace
 
-## Étapes
+1. schemas.ts: DTO schema as the API returns it, then form schemas.
+2. models/: domain type + mapper.
+3. api/: one function per endpoint, parsed by `api.get(path, schema)` then mapped; `<f>Queries` factory
+   with `all: () => ["<f>"] as const` (see `docs/agents/recipes/new-endpoint.md`).
+4. hooks/: `useQuery(<f>Queries.x())`, `useForm` + `useMutation`; invalidate `<f>Queries.all()`.
+5. components/: split `<Name>` (wires the hook) and `<Name>View` (props).
 
-1. Lire `docs/agents/shared-index.md` : ne pas réécrire ce qui existe.
-2. schemas.ts : le schéma du DTO tel que l'API le renvoie, puis les schémas de formulaire.
-3. models/ : le type de domaine et le mapper. Aucun import React ni I/O.
-4. api/ : une fonction par endpoint, réponse parsée par `api.get(path, schema)` puis mappée ;
-   fabrique `<f>Queries` avec `all: () => ["<f>"] as const` (voir `docs/agents/recipes/new-endpoint.md`).
-5. hooks/ : `useQuery(<f>Queries.x())`, `useForm` + `useMutation` ; invalider `<f>Queries.all()`.
-6. components/ : affichage seul ; séparer `<Nom>` (branche le hook) et `<Nom>View` (props).
-7. Textes dans les deux fichiers de messages.
-8. La page dans `src/app/[locale]/(app)/`.
+**Check:** `bun check`.
 
-## Commande de vérification
+**Pitfalls:**
 
-`bun check`.
-
-## Pièges
-
-- Importer depuis une autre feature : erreur Oxlint. Composer dans la page, ou remonter le code
-  (`docs/agents/recipes/promote-shared-code.md`).
-- Le 1er segment de la query key = nom exact du dossier de feature.
-- Pas d'index.ts de réexport.
-- Les messages d'erreur Zod sont des clés i18n : les ajouter à la liste `--ignore` du script
-  `i18n:check` dans `package.json`, sinon elles sont signalées inutilisées.
-- Dates affichées : `formatDate(date, pattern, useLocale())` de `src/lib/dates.ts` (`useLocale()` est déjà typé).
+- Need another feature's UI: compose both in the page.
+- 1st query key segment = exact feature folder name.
+- Zod error messages are i18n keys: add them to `--ignore` of the `i18n:check` script in `package.json`, else reported unused.
+- Displayed dates: `formatDate(date, pattern, useLocale())` from `src/lib/dates.ts` (`useLocale()` already typed).

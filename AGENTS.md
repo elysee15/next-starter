@@ -1,109 +1,68 @@
 # AGENTS.md — next-starter (standalone)
 
-Socle Next.js 16 (App Router, React 19, TypeScript strict) qui consomme une **API externe**.
-Next ne fait que le rendu ; le navigateur appelle l'API directement. Auth, tests et outillage
-associé se configurent à la demande, d'après les specs (`docs/specs/`).
-Source unique des instructions pour tous les agents. Le pourquoi : `docs/architecture.md`, `docs/decisions/`.
+Next.js 16 (App Router, React 19, strict TS) consuming an **external API**: Next only renders, the browser
+calls the API directly. Auth, tests and related tooling are added on demand from the specs (`docs/specs/`).
+Single source of agent instructions; the why: `docs/architecture.md`, `docs/decisions/`.
 
 ```
-src/app/[locale]/        pages, layouts, error/not-found/loading ((app)/ : layout applicatif)
-src/features/<f>/        components/ hooks/ api/ models/ schemas.ts — une feature = un dossier
-src/components/ui/       shadcn (généré, ne pas éditer à la main)
-src/lib/                 utilitaires purs, api-client, errors, logger, dates
-src/env.ts  src/proxy.ts env typé ; proxy = nonce CSP + i18n
+src/app/[locale]/        pages, layouts, error/not-found/loading ((app)/: app layout)
+src/features/<f>/        components/ hooks/ api/ models/ schemas.ts — one feature = one folder
+src/components/ui/       shadcn (generated, do not edit by hand)
+src/lib/                 pure utilities, api-client, errors, logger, dates
+src/env.ts  src/proxy.ts typed env; proxy = CSP nonce + i18n
 messages/                fr.json (source), en.json
-docs/agents/             recettes + shared-index.md (généré)
+docs/agents/             recipes/ (how-to), reference/ (rules), shared-index.md (generated)
 ```
 
-## Commandes
+## Commands
 
-| Commande                        | Effet                                                  |
-| ------------------------------- | ------------------------------------------------------ |
-| `bun install`                   | dépendances + hooks git (hk)                           |
-| `bun dev`                       | app (port 3000)                                        |
-| `bun lint` / `bun run lint:fix` | Oxlint (frontières d'architecture incluses)            |
-| `bun format`                    | oxfmt                                                  |
-| `bun typecheck`                 | `next typegen` + `tsc --noEmit`                        |
-| `bun run i18n:check`            | clés manquantes ou inutilisées                         |
-| `bun run map`                   | régénère `docs/agents/shared-index.md`                 |
-| `bun run check:agents`          | chemins et scripts cités dans ces docs + index à jour  |
-| `bun check`                     | tout ce qui précède : à lancer avant de rendre la main |
+- `bun install` deps + git hooks (hk) · `bun dev` port 3000 · `bun format` oxfmt
+- `bun lint` / `bun run lint:fix` Oxlint, architecture boundaries included
+- `bun typecheck` `next typegen` + `tsc --noEmit` · `bun run i18n:check` missing/unused keys
+- `bun run map` regenerates `docs/agents/shared-index.md`
+- `bun run check:agents` paths and scripts cited in these docs exist + index fresh
+- **`bun check`** = all of the above; run before handing back. Also `bun run build` for a feature.
 
-## Couches et règles d'import
+## Core rules (details on demand)
 
-| Couche                              | Rôle                                        | Peut importer                                                                |
-| ----------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `features/<f>/components/`          | rendu seul                                  | ses hooks/, `import type` de ses models/, `@/components`, `@/lib`, `@/hooks` |
-| `features/<f>/hooks/`               | relient Query/formulaires aux models        | ses api/, models/, schemas.ts ; `@/lib`, `@/hooks`                           |
-| `features/<f>/api/`                 | un endpoint = une fonction + `queryOptions` | ses models/, schemas.ts ; `@/lib/api-client.ts`                              |
-| `features/<f>/models/`              | métier pur : types, règles, mappers         | schemas.ts (types), `@/models`, `@/lib` purs                                 |
-| `features/<f>/schemas.ts`           | Zod : DTO de l'API, formulaires             | `zod`, `@/lib` purs                                                          |
-| `src/{components,lib,hooks,models}` | commun, **sans métier** (sauf `src/models`) | jamais features/                                                             |
-| `src/server` (à créer au besoin)    | server-only                                 | importé seulement par `src/app/api` et `src/proxy.ts`                        |
+- One feature = one folder; a feature never imports another. Layers: components (render) → hooks (Query/forms)
+  → api (one endpoint = one fn, Zod-validated) → models (pure) → schemas.ts. Full table and Oxlint rules:
+  `docs/agents/reference/layers.md`. 2nd feature needs code → `docs/agents/recipes/promote-shared-code.md`.
+- Naming, query keys, i18n, dates, forms, errors: `docs/agents/reference/conventions.md`. Read before writing code.
+- Language: **English** for code, comments, commits, `docs/agents/`, `docs/plans/`; **French** for human docs
+  (`docs/architecture.md`, `docs/decisions/`, `docs/specs/`) and replies to the user.
 
-Règles dures, en erreur Oxlint (`oxlint.config.ts`) :
+## Security
 
-- une feature n'importe jamais une autre feature ; à l'intérieur, imports relatifs ; ailleurs, alias `@/` ;
-- models/ pur : ni `react`, ni `next/*`, ni api-client, ni `../hooks`, `../components`, `../api` ;
-- `process.env` interdit hors de `src/env.ts` ; `console.*` interdit hors de `src/lib/logger.ts` ;
-- interdits : `axios`, `dayjs`, `moment`, `luxon`, `zod/v4` ; aucun barrel (index.ts de réexport).
+- No token in `localStorage`, `sessionStorage` or a JS-readable cookie. No `dangerouslySetInnerHTML`.
+- Strict CSP with nonce (`src/proxy.ts`): no third-party script/component without an ADR + CSP update.
+- Env: read `env` from `@/env.ts`; a new variable goes in `src/env.ts` and `.env.example`.
+- Zod at every boundary: API responses (`api.get(path, schema)`), route bodies, forms.
+- No token, password or secret in logs (via `src/lib/logger.ts`).
 
-**Où créer quoi :** une page → `src/app/[locale]/(app)/` ; tout le reste naît dans sa feature.
-**Remontée du code :** quand une **2e** feature a besoin d'un code, Oxlint refuse l'import inter-feature.
-Ne pas contourner : suivre `docs/agents/recipes/promote-shared-code.md` (utilitaire → `src/lib/`,
-métier → `src/models/<domaine>/`, UI → `src/components/`, hook → `src/hooks/<nom>.ts`), puis `bun run map`.
+## Dependencies
 
-## Conventions
+Never add/remove one without an explicit human request **and** an ADR in `docs/decisions/`. Check what the project already provides.
 
-- Fichiers kebab-case ; composants PascalCase en export nommé (`page`/`layout` : export par défaut).
-- Hooks `use-<action>.ts` ; fonctions d'API verbe + ressource (`getMe`, `updateName`).
-- Query keys `['<feature>', '<ressource>', params?]` via une fabrique `<feature>Queries` dans api/queries.ts
-  (`profileQueries.all()` → `['profile']`). Invalidation par préfixe `['<feature>']`, sans importer l'autre feature.
-- Schémas Zod `<chose>Schema`, type inféré `<Chose>`. Constantes `SCREAMING_SNAKE`.
-- Textes visibles via next-intl, clés camelCase, namespace = feature. Dates : `src/lib/dates.ts` (date-fns) seulement.
-- Formulaires : react-hook-form + zodResolver ; champs shadcn `Field` + `Controller`. Le hook possède
-  `useForm` + `useMutation` ; le composant affiche.
-- Erreurs : `ApiError` → `errorMessageKey()` de `src/lib/errors.ts` → clé `errors.*`. Jamais le message brut de l'API.
-- Code en anglais, docs en français. Commits Conventional Commits (`feat(profile): …`).
+## Recipes
 
-## Sécurité
+Before writing a function, search `docs/agents/shared-index.md`: it may exist.
 
-- Aucun token dans `localStorage`, `sessionStorage` ni cookie lisible par JS.
-- CSP stricte avec nonce (`src/proxy.ts`) : aucun script ni composant tiers sans ADR et mise à jour de la CSP.
-- Pas de `dangerouslySetInnerHTML`.
-- Pas de `process.env` : lire `env` depuis `@/env.ts` ; une nouvelle variable s'ajoute dans `src/env.ts` et `.env.example`.
-- Zod à chaque frontière : réponses de l'API (`api.get(path, schema)`), corps des routes, formulaires.
-- Aucun token, mot de passe ni secret dans les logs ; passer par `src/lib/logger.ts`.
-
-## Dépendances
-
-Interdit d'ajouter ou de retirer une dépendance sans demande explicite de l'humain **et** un ADR
-dans `docs/decisions/`. Vérifier d'abord ce que le projet fournit déjà.
-
-## Recettes
-
-Avant d'écrire une fonction, chercher dans `docs/agents/shared-index.md` : elle existe peut-être déjà.
-
-| Tâche                         | Recette                                      |
-| ----------------------------- | -------------------------------------------- |
-| Nouvelle feature              | `docs/agents/recipes/new-feature.md`         |
-| Nouveau composant             | `docs/agents/recipes/new-component.md`       |
-| Brancher un endpoint de l'API | `docs/agents/recipes/new-endpoint.md`        |
-| Corriger un bug               | `docs/agents/recipes/fix-bug.md`             |
-| Refactorer une feature        | `docs/agents/recipes/refactor-feature.md`    |
-| Remonter du code partagé      | `docs/agents/recipes/promote-shared-code.md` |
-| Ajouter une traduction        | `docs/agents/recipes/add-translation.md`     |
-| Relire une PR                 | `docs/agents/recipes/review-pr.md`           |
+- new feature: `docs/agents/recipes/new-feature.md`
+- component: `docs/agents/recipes/new-component.md`
+- API endpoint: `docs/agents/recipes/new-endpoint.md`
+- bug: `docs/agents/recipes/fix-bug.md`
+- refactor: `docs/agents/recipes/refactor-feature.md`
+- promote shared code: `docs/agents/recipes/promote-shared-code.md`
+- translation: `docs/agents/recipes/add-translation.md`
+- PR review: `docs/agents/recipes/review-pr.md`
+- unslop design: `docs/agents/recipes/unslop-design.md`
 
 ## Definition of Done (feature)
 
-- [ ] Couches respectées ; `bun lint` sans erreur.
-- [ ] Réponses de l'API validées par Zod dans api/ ; query keys conformes.
-- [ ] Composants accessibles (rôles, labels).
-- [ ] Textes dans `messages/fr.json` et `messages/en.json` ; `bun run i18n:check` vert.
-- [ ] Aucune dépendance ni script tiers sans ADR.
-- [ ] `bun check` vert ; `bun run build` OK.
-- [ ] `bun run map` relancé si du code a été remonté.
+Layers respected · API responses Zod-validated in api/, query keys per convention · accessible components (roles, labels) ·
+fr + en messages, `bun run i18n:check` green · no dependency/third-party script without ADR · `bun check` green,
+`bun run build` OK · `bun run map` rerun if code was promoted.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
