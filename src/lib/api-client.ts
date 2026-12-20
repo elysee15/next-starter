@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { env } from "@/env";
-import { getAccessToken } from "./auth/token-store";
+import { refreshSession } from "./auth/refresh";
+import { clearSession, getAccessToken } from "./auth/token-store";
 import { InvalidApiResponseError, normalizeApiError } from "./errors";
 
 const TIMEOUT_MS = 10_000;
@@ -18,24 +19,38 @@ async function readBody(res: Response): Promise<unknown> {
   }
 }
 
-async function request<T>(
-  method: Method,
-  path: string,
-  schema: z.ZodType<T>,
-  body?: unknown,
-): Promise<T> {
+function send(method: Method, path: string, body: unknown): Promise<Response> {
   const headers = new Headers();
   const token = getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
-  const res = await fetch(`${baseUrl}${path}`, {
+  return fetch(`${baseUrl}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "omit",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+}
+
+// On 401: refresh once (errors propagate), then replay once with the new token.
+async function sendWithReplay(method: Method, path: string, body: unknown): Promise<Response> {
+  const first = await send(method, path, body);
+  if (first.status !== 401) return first;
+  if (!(await refreshSession())) return first;
+  const second = await send(method, path, body);
+  if (second.status === 401) clearSession();
+  return second;
+}
+
+async function request<T>(
+  method: Method,
+  path: string,
+  schema: z.ZodType<T>,
+  body?: unknown,
+): Promise<T> {
+  const res = await sendWithReplay(method, path, body);
 
   const data = res.status === 204 ? undefined : await readBody(res);
   if (!res.ok) throw normalizeApiError(res.status, data);
