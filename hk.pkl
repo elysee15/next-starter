@@ -1,0 +1,50 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+// Spec §12.1: format + lint fix on staged files, commitlint on the message,
+// typecheck + unit tests before push. Browser tests, E2E, build and Docker run in CI.
+
+local fix_steps = new Mapping<String, Step> {
+  ["oxfmt"] = (Builtins.oxfmt) {
+    check = "bunx oxfmt --check {{ files }}"
+    fix = "bunx oxfmt --write {{ files }}"
+  }
+  ["oxlint"] = (Builtins.ox_lint) {
+    depends = "oxfmt"
+    check = "bunx oxlint --deny-warnings {{ files }}"
+    fix = "bunx oxlint --deny-warnings --fix {{ files }}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = fix_steps
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "bunx commitlint --edit {{ commit_msg_file }}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["typecheck"] {
+        check = "bun typecheck"
+      }
+      ["unit-tests"] {
+        depends = "typecheck"
+        check = "bun run test"
+      }
+    }
+  }
+  ["fix"] {
+    fix = true
+    steps = fix_steps
+  }
+  ["check"] {
+    steps = fix_steps
+  }
+}

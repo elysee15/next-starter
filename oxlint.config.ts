@@ -50,7 +50,8 @@ const NO_FEATURE_ALIAS: Restrictions = {
   patterns: [
     {
       regex: "^@/features(/|$)",
-      message: "A feature never imports another feature; use relative paths inside your own feature (rule 1).",
+      message:
+        "A feature never imports another feature; use relative paths inside your own feature (rule 1).",
     },
   ],
 };
@@ -78,7 +79,8 @@ const escapeFeature = (depth: number): Restrictions => ({
   patterns: [
     {
       regex: `^(\\.\\./){${depth},}`,
-      message: "This relative import leaves the feature. A feature never imports another feature (rule 1).",
+      message:
+        "This relative import leaves the feature. A feature never imports another feature (rule 1).",
     },
   ],
 });
@@ -106,7 +108,11 @@ const featureOverrides = FEATURE_DEPTHS.flatMap((depth) => {
     ...(depth >= 2
       ? [
           {
-            files: files.map((f) => f.replace("src/features/*/", "src/features/*/models/").replace("models/*/", "models/")),
+            files: files.map((f) =>
+              f
+                .replace("src/features/*/", "src/features/*/models/")
+                .replace("models/*/", "models/"),
+            ),
             rules: { "no-restricted-imports": restrict(...base, PURE_MODELS) },
           },
         ]
@@ -117,7 +123,13 @@ const featureOverrides = FEATURE_DEPTHS.flatMap((depth) => {
 const config: OxlintConfig = {
   plugins: ["typescript", "react", "unicorn", "oxc", "import", "node"],
   categories: { correctness: "error" },
-  ignorePatterns: [".next/**", "storybook-static/**", "coverage/**", "playwright-report/**", "test-results/**"],
+  ignorePatterns: [
+    ".next/**",
+    "storybook-static/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+  ],
   rules: {
     "react/no-danger": "error",
     "no-restricted-imports": restrict(FORBIDDEN_PACKAGES),
@@ -126,7 +138,13 @@ const config: OxlintConfig = {
     {
       // Common layers and everything else under src/ that is not a feature, a route or the proxy.
       files: ["src/**/*.{ts,tsx}"],
-      excludeFiles: ["src/features/**", "src/app/**", "src/proxy.ts", "src/server/**", "src/models/**"],
+      excludeFiles: [
+        "src/features/**",
+        "src/app/**",
+        "src/proxy.ts",
+        "src/server/**",
+        "src/models/**",
+      ],
       rules: { "no-restricted-imports": restrict(FORBIDDEN_PACKAGES, NO_SERVER, NO_FEATURES) },
     },
     {
@@ -135,7 +153,9 @@ const config: OxlintConfig = {
     },
     {
       files: ["src/models/**/*.{ts,tsx}"],
-      rules: { "no-restricted-imports": restrict(FORBIDDEN_PACKAGES, NO_SERVER, NO_FEATURES, PURE_MODELS) },
+      rules: {
+        "no-restricted-imports": restrict(FORBIDDEN_PACKAGES, NO_SERVER, NO_FEATURES, PURE_MODELS),
+      },
     },
     {
       // Routes compose features; only Route Handlers may reach src/server.
