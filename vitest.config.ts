@@ -18,6 +18,8 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
+          // next-intl's ESM build imports "next/server" without an extension; let Vite resolve it.
+          server: { deps: { inline: ["next-intl"] } },
           // Same public values as .env.e2e; TZ pinned so date formatting is deterministic.
           env: {
             TZ: "UTC",
