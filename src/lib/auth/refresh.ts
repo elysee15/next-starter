@@ -38,11 +38,11 @@ async function doRefresh(): Promise<ClientSession | null> {
 }
 
 // Tabs share the refresh cookie: the Web Lock stops two tabs from rotating it at once.
-function withLock(): Promise<ClientSession | null> {
+async function withLock(): Promise<ClientSession | null> {
   const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
   // shortcut: no Web Locks, per-tab dedupe only; acceptable for very old browsers
   if (!locks) return doRefresh();
-  return locks.request("auth-refresh", doRefresh);
+  return await locks.request("auth-refresh", doRefresh);
 }
 
 let inFlight: Promise<ClientSession | null> | null = null;
