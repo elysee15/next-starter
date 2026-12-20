@@ -8,6 +8,8 @@ local fix_steps = new Mapping<String, Step> {
   ["oxfmt"] = (Builtins.oxfmt) {
     check = "bunx oxfmt --check {{ files }}"
     fix = "bunx oxfmt --write {{ files }}"
+    // The builtin diff command calls a global `oxfmt`; the project binary lives in node_modules.
+    check_diff = null
   }
   ["oxlint"] = (Builtins.ox_lint) {
     depends = "oxfmt"
