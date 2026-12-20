@@ -17,12 +17,14 @@
     "format:check": "oxfmt --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "prepare": "command -v hk >/dev/null && hk install || echo \"hk absent : hooks git non installés (brew install hk)\"",
-    "check": "bun run format:check && bun lint && bun typecheck && bun run i18n:check && bun run test",
+    "check": "bun run format:check && bun lint && bun typecheck && bun run i18n:check && bun run test:coverage",
     "i18n:check": "i18n-check --locales messages --source fr --format next-intl && i18n-check --locales messages --source fr --format next-intl --unused src --ignore 'errors.*' 'auth.login.emailInvalid' 'auth.login.passwordRequired' 'profile.form.nameRequired' 'profile.form.nameTooLong' 'profile.form.nameInvalid'",
     "mock:api": "bun e2e/mock-api.ts",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
-    "test:browser": "vitest run --project browser --project storybook"
+    "test:browser": "vitest run --project browser --project storybook",
+    "test:coverage": "vitest run --project unit --project browser --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.24",
@@ -49,6 +51,7 @@
     "@commitlint/cli": "^21.3",
     "@commitlint/config-conventional": "^21.3",
     "@lingual/i18n-check": "^0.9",
+    "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.0",
     "@storybook/addon-docs": "^11.0",
     "@storybook/addon-vitest": "^11.0",

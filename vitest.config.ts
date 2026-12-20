@@ -31,6 +31,12 @@ export default defineConfig({
     },
   },
   test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      exclude: ["src/components/ui/**", "**/*.stories.tsx", "src/app/**/{layout,page}.tsx"],
+      thresholds: { lines: 80, functions: 80, branches: 80 },
+    },
     projects: [
       {
         extends: true,
