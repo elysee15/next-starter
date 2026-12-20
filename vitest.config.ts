@@ -1,7 +1,26 @@
 import { fileURLToPath } from "node:url";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 const src = fileURLToPath(new URL("./src", import.meta.url));
+
+// Same public values as .env.e2e. Also seeded into process.env: the Storybook Next plugin
+// loads next.config.ts, which validates env at import time.
+const testEnv = {
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+  NEXT_PUBLIC_API_URL: "http://localhost:4010",
+  API_URL: "http://localhost:4010",
+};
+for (const [key, value] of Object.entries(testEnv)) process.env[key] ??= value;
+
+// A fresh object per project: vitest names instances by mutating this config.
+const browser = () => ({
+  enabled: true,
+  headless: true,
+  provider: playwright(),
+  instances: [{ browser: "chromium" as const }],
+});
 
 export default defineConfig({
   resolve: {
@@ -20,16 +39,26 @@ export default defineConfig({
           environment: "node",
           // next-intl's ESM build imports "next/server" without an extension; let Vite resolve it.
           server: { deps: { inline: ["next-intl"] } },
-          // Same public values as .env.e2e; TZ pinned so date formatting is deterministic.
-          env: {
-            TZ: "UTC",
-            NEXT_PUBLIC_APP_URL: "http://localhost:3000",
-            NEXT_PUBLIC_API_URL: "http://localhost:4010",
-            API_URL: "http://localhost:4010",
-          },
+          // TZ pinned so date formatting is deterministic.
+          env: { TZ: "UTC", ...testEnv },
           include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
           exclude: ["**/*.browser.test.*", "**/node_modules/**", "scripts/lint-fixtures/**"],
         },
+      },
+      {
+        extends: true,
+        test: {
+          name: "browser",
+          include: ["src/**/*.browser.test.{ts,tsx}"],
+          browser: browser(),
+        },
+      },
+      {
+        extends: true,
+        plugins: [
+          storybookTest({ configDir: fileURLToPath(new URL("./.storybook", import.meta.url)) }),
+        ],
+        test: { name: "storybook", browser: browser() },
       },
     ],
   },

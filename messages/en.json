@@ -1,6 +1,12 @@
 {
   "common": {
-    "appName": "Next Starter"
+    "appName": "Next Starter",
+    "loading": "Loading…",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found.",
+    "home": "Back to home"
   },
   "errors": {
     "invalid_credentials": "Incorrect email or password.",

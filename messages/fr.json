@@ -1,6 +1,12 @@
 {
   "common": {
-    "appName": "Next Starter"
+    "appName": "Next Starter",
+    "loading": "Chargement…",
+    "retry": "Réessayer"
+  },
+  "notFound": {
+    "title": "Page introuvable.",
+    "home": "Retour à l'accueil"
   },
   "errors": {
     "invalid_credentials": "Email ou mot de passe incorrect.",
