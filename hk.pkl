@@ -6,8 +6,8 @@ import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtin
 
 local fix_steps = new Mapping<String, Step> {
   ["oxfmt"] = (Builtins.oxfmt) {
-    check = "bunx oxfmt --check {{ files }}"
-    fix = "bunx oxfmt --write {{ files }}"
+    check = "bunx oxfmt --check --no-error-on-unmatched-pattern {{ files }}"
+    fix = "bunx oxfmt --write --no-error-on-unmatched-pattern {{ files }}"
     // The builtin diff command calls a global `oxfmt`; the project binary lives in node_modules.
     check_diff = null
   }
