@@ -1,25 +1,21 @@
-# Graph Report - next-starter (2026-12-21)
+# Graph Report - next-starter  (2026-12-21)
 
 ## Corpus Check
-
-- 79 files · ~24,842 words
+- 79 files · ~24,845 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .example 1, .lock 1)
 
 ## Summary
-
 - 492 nodes · 731 edges · 33 communities (21 shown, 12 thin omitted)
 - Extraction: 95% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.82)
 - Token cost: 377,898 input · 0 output
 
 ## Graph Freshness
-
-- Built from commit: `0852d62d`
+- Built from commit: `8a649142`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-
 - Auth Session Plan
 - Architecture & ADRs
 - CSP, Config & i18n Pages
@@ -50,7 +46,6 @@
 - PostCSS Config
 
 ## God Nodes (most connected - your core abstractions)
-
 1. `compilerOptions` - 18 edges
 2. `scripts` - 14 edges
 3. `next-intl` - 13 edges
@@ -63,24 +58,21 @@
 10. `Error normalization (ApiError, normalizeApiError, errorMessageKey)` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-
-- `Strict CSP with nonce; no third-party script without ADR` --references--> `buildCsp()` [EXTRACTED]
+- `Strict CSP with nonce; no third-party script without ADR` --references--> `buildCsp()`  [EXTRACTED]
   AGENTS.md → src/lib/csp.ts
-- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `buildCsp()` [EXTRACTED]
+- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `buildCsp()`  [EXTRACTED]
   docs/agents/shared-index.md → src/lib/csp.ts
-- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `errorMessageKey()` [EXTRACTED]
+- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `errorMessageKey()`  [EXTRACTED]
   docs/agents/shared-index.md → src/lib/errors.ts
-- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `redact()` [EXTRACTED]
+- `Generated inventory of shared code (do not edit; regenerate with bun run map)` --references--> `redact()`  [EXTRACTED]
   docs/agents/shared-index.md → src/lib/logger.ts
-- `Zod validation at every boundary` --rationale_for--> `api` [EXTRACTED]
+- `Zod validation at every boundary` --rationale_for--> `api`  [EXTRACTED]
   AGENTS.md → src/lib/api-client.ts
 
 ## Import Cycles
-
 - None detected.
 
 ## Hyperedges (group relationships)
-
 - **Review Focus risk scenarios (five auth edge cases)** — docs_plans_2026_12_20_standalone_starter_rf1_refresh_failure, docs_plans_2026_12_20_standalone_starter_rf2_wake_after_expiry, docs_plans_2026_12_20_standalone_starter_rf3_callback_url, docs_plans_2026_12_20_standalone_starter_rf4_single_replay, docs_plans_2026_12_20_standalone_starter_rf5_upstream_errors [EXTRACTED 1.00]
 - **Architecture guardrails (Oxlint boundaries, layers, doc integrity)** — docs_plans_2026_12_20_standalone_starter_architecture_boundaries_oxlint, docs_plans_2026_12_20_standalone_starter_feature_layers, docs_plans_2026_12_20_standalone_starter_shared_index_map, docs_plans_2026_12_20_standalone_starter_check_agent_docs, docs_plans_2026_12_20_standalone_starter_agent_docs [INFERRED 0.75]
 - **External API data path (client fetch, Zod validation, typed errors, CORS)** — readme_api_client, readme_tanstack_query_fetch_wrapper, readme_zod_boundary_validation, readme_error_handling, readme_cors_requirement [INFERRED 0.75]
@@ -94,125 +86,101 @@
 ## Communities (33 total, 12 thin omitted)
 
 ### Community 0 - "Auth Session Plan"
-
 Cohesion: 0.05
 Nodes (56): Access token kept in memory only, Agent docs (AGENTS.md, recipes, ADRs, architecture.md), Browser api-client calling the external API with Bearer token, Architecture boundaries enforced by Oxlint rules, Upstream auth API adapter (loginUpstream, refreshUpstream, logoutUpstream), Auth feature (login form, logout button, use-login), auth_hint cookie (non-sensitive hint read by proxy), AuthProvider and useAuth (loading, authenticated, anonymous) (+48 more)
 
 ### Community 1 - "Architecture & ADRs"
-
 Cohesion: 0.08
 Nodes (31): Architecture overview (docs/architecture.md), Common layers (components, lib, hooks, models, server), Write flow: form to mutation to api-client to cache invalidation, ADR 0001 - Two starters (standalone and monorepo), ADR 0002 - Auth via Route Handlers, without tRPC, ADR 0003 - Access token in memory and strict CSP, ADR 0004 - Opaque refresh cookie, ADR 0005 - Token renewal coordinated by Web Locks (+23 more)
 
 ### Community 2 - "CSP, Config & i18n Pages"
-
 Cohesion: 0.06
 Nodes (23): Strict CSP with nonce; no third-party script without ADR, ADR-0012, nextConfig, securityHeaders, withNextIntl, next@^16.5, next, next-intl (+15 more)
 
 ### Community 3 - "UI Components & Errors"
-
 Cohesion: 0.08
 Nodes (15): class-variance-authority, radix-ui, react, LocaleError(), LocaleNotFound(), Button(), buttonVariants, Field() (+7 more)
 
 ### Community 4 - "API Client, Env & Query"
-
 Cohesion: 0.09
 Nodes (27): @t3-oss/env-nextjs@^0.13, zod@^4.6, @t3-oss/env-nextjs, @tanstack/react-query, zod, QueryProvider(), env, baseUrl (+19 more)
 
 ### Community 5 - "Agent Rules & Recipes"
-
 Cohesion: 0.12
 Nodes (22): PR template, bun check gate (run before handing back), Layer chain: components → hooks → api → models → schemas.ts, CHANGELOG, Keep a Changelog format with vX.Y.Z tags, Query keys prefixed by feature name so invalidation works by prefix, Recipe: add a translation, Recipe: fix a bug (+14 more)
 
 ### Community 6 - "CI Workflow"
-
 Cohesion: 0.09
 Nodes (22): env, runs-on, steps, concurrency, cancel-in-progress, group, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_APP_URL (+14 more)
 
 ### Community 7 - "shadcn Config"
-
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 8 - "TypeScript Config"
-
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+12 more)
 
 ### Community 9 - "Runtime Dependencies"
-
 Cohesion: 0.10
 Nodes (20): dependencies, class-variance-authority@^0.7.1, date-fns@^4.4, @hookform/resolvers@^7.0.24, next-intl@^4.17, radix-ui@^1.9.1, react@^19.3, react-dom@^19.3 (+12 more)
 
 ### Community 10 - "Dev Dependencies"
-
 Cohesion: 0.11
 Nodes (19): devDependencies, babel-plugin-react-compiler@^1.0, @commitlint/cli@^21.3, @commitlint/config-conventional@^21.3, oxfmt@^0.83, oxlint@^1.98, tailwindcss@^4.3, @tanstack/react-query-devtools@^5.108 (+11 more)
 
 ### Community 11 - "Oxlint Boundary Rules"
-
 Cohesion: 0.16
 Nodes (14): config, escapeFeature(), FEATURE_DEPTHS, featureGlob(), featureOverrides, FORBIDDEN_PACKAGES, NO_FEATURE_ALIAS, NO_FEATURES (+6 more)
 
 ### Community 12 - "Package Scripts"
-
 Cohesion: 0.14
 Nodes (14): scripts, build, check, check:agents, dev, format, format:check, i18n:check (+6 more)
 
 ### Community 13 - "README API Model"
-
 Cohesion: 0.15
 Nodes (8): API client (src/lib/api-client.ts), Typed errors (ApiError, InvalidApiResponseError), Logger with secret redaction, next-starter (standalone), React Hook Form with Zod resolvers, shadcn/ui on Radix with Tailwind CSS 4, TanStack Query over fetch wrapper (api-client), Typed environment (src/env.ts)
 
 ### Community 14 - "Dependabot Config"
-
 Cohesion: 0.17
 Nodes (11): default-days, minor-and-patch, update-types, interval, updates, cooldown, directory, groups (+3 more)
 
 ### Community 15 - "Package Manifest"
-
 Cohesion: 0.17
 Nodes (11): @lingual/i18n-check@^0.9, engines, node, ignoreScripts, name, packageManager, private, trustedDependencies (+3 more)
 
 ### Community 16 - "Agent Doc Scripts"
-
 Cohesion: 0.27
 Nodes (6): BUN_BUILTINS, Doc, buildSharedIndex(), INDEX_PATH, SHARED_DIRS, sourceFiles()
 
 ### Community 17 - "cn Utility"
-
 Cohesion: 0.33
 Nodes (4): clsx@^2.1, tailwind-merge@^3.7, clsx, tailwind-merge
 
 ### Community 18 - "Icons & Toasts"
-
 Cohesion: 0.40
 Nodes (4): lucide-react@^1.94.0, sonner@^2.0.8, lucide-react, sonner
 
 ### Community 19 - "Formatter Config"
-
 Cohesion: 0.50
 Nodes (3): ignorePatterns, printWidth, $schema
 
 ### Community 21 - "README Tooling"
-
 Cohesion: 0.67
 Nodes (3): Docs written for AI agents and humans, bun check (pre-push verification), Git hooks (hk) and commitlint
 
 ## Ambiguous Edges - Review These
-
-- `NEXT_PUBLIC env inlined at build time` → `Strict CSP with per-request nonce` [AMBIGUOUS]
+- `NEXT_PUBLIC env inlined at build time` → `Strict CSP with per-request nonce`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
-- `i18n with next-intl (fr source, en)` → `Feature-based architecture` [AMBIGUOUS]
+- `i18n with next-intl (fr source, en)` → `Feature-based architecture`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-
 - **21 isolated node(s):** `ADR-0012`, `Carte des fichiers`, `Task 15: Auth feature (login, logout)`, `Task 1: Scaffold`, `Task 2: Oxlint boundaries` (+16 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 188 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
-
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `UI Components & Errors` to `API Client, Env & Query`, `Runtime Dependencies`, `Package Manifest`?**
@@ -227,7 +195,6 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.0824829931972789 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
-
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
 - **What is the exact relationship between `NEXT_PUBLIC env inlined at build time` and `Strict CSP with per-request nonce`?**
