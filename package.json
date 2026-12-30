@@ -19,13 +19,13 @@
     "check:agents": "bun scripts/check-agent-docs.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.24",
+    "@hookform/resolvers": "^7.0.26",
     "@t3-oss/env-nextjs": "^0.13",
     "@tanstack/react-query": "^5.108",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1",
     "date-fns": "^4.4",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "next": "^16.5",
     "next-intl": "^4.17",
     "radix-ui": "^1.9.1",
@@ -50,8 +50,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "^1.0",
-    "oxfmt": "^0.83",
-    "oxlint": "^1.98",
+    "oxfmt": "^0.84",
+    "oxlint": "^1.99",
     "tailwindcss": "^4.3",
     "typescript": "~5.9"
   },
